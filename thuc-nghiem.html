@@ -1,0 +1,957 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEM LAB - ENERGY EXPO 2027</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+#stemlab {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    color: #164e63;
+}
+#stemlab * {
+    box-sizing: border-box;
+}
+.lab-banner {
+    background: linear-gradient(135deg,#082c2b,#0d9488);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    text-align: center;
+}
+.lab-banner h1 {
+    color: white;
+}
+.lab-menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+    gap: 12px;
+    margin: 25px 0;
+}
+.lab-menu button {
+    background: white;
+    color: #115e59;
+    border: 1px solid #99d5cb;
+    border-radius: 10px;
+    padding: 18px 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+.lab-menu button.active {
+    background: #0d9488;
+    color: white;
+}
+.lab-panel {
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+.lab-fields, .lab-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+#stemlab label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+#stemlab input, #stemlab select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    color: #164e63;
+    background: #f8fafc;
+}
+.lab-action {
+    background: #0d9488;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    margin: 5px;
+    display: inline-block;
+    text-decoration: none;
+}
+.lab-action:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+.lab-metric {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+.lab-metric strong {
+    display: block;
+    font-size: 28px;
+    color: #047857;
+    margin: 10px 0;
+}
+.lab-note {
+    background: #f1f5f9;
+    border-left: 4px solid #0d9488;
+    padding: 15px;
+    margin: 15px 0;
+}
+.lab-table {
+    overflow-x: auto;
+}
+#stemlab table {
+    width: 100%;
+    border-collapse: collapse;
+}
+#stemlab th, #stemlab td {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    text-align: left;
+}
+#stemlab th {
+    background: #115e59;
+    color: white;
+}
+#lab-error {
+    color: #b91c1c;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">⚡ ENERGY EXPO 2027</div>
+    <nav>
+        <a href="index.html">Trang chủ</a>
+        <a href="gioi-thieu.html">Giới thiệu</a>
+        <a href="du-an.html">Dự án STEM</a>
+        <a href="kien-thuc.html">Kiến thức</a>
+        <a href="thuc-nghiem.html">Thực nghiệm</a>
+        <a href="danh-gia.html">Đánh giá</a>
+        <a href="thu-vien.html">Thư viện</a>
+    </nav>
+</header>
+
+<main id="stemlab">
+
+<div class="lab-banner">
+    <p>ENERGY EXPO 2027 - DIGITAL LAB</p>
+    <h1>PHÒNG THỰC NGHIỆM SỐ</h1>
+    <p>Đo đạc - Tính toán - Phân tích - Cải tiến</p>
+    <p>Vật lí 10 KNTT | Lớp 101 | 24/02/2027</p>
+</div>
+
+<h2>CHỌN NHÓM THỰC NGHIỆM</h2>
+
+<div class="lab-menu" id="lab-menu"></div>
+
+<div class="lab-panel">
+
+    <h2 id="lab-title"></h2>
+
+    <div class="lab-note" id="lab-note"></div>
+
+    <div id="general-menu"></div>
+
+    <form id="lab-form">
+
+        <div class="lab-fields" id="lab-fields"></div>
+
+        <div class="lab-fields">
+
+            <div>
+                <label for="gravity">Gia tốc trọng trường</label>
+                <select id="gravity">
+                    <option value="10">10 m/s²</option>
+                    <option value="9.8">9,8 m/s²</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="phase">Giai đoạn thực nghiệm</label>
+                <select id="phase">
+                    <option>Trước cải tiến</option>
+                    <option>Sau cải tiến</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button class="lab-action" type="submit">
+            Tính kết quả
+        </button>
+
+        <button class="lab-action" type="button"
+                id="reset-btn">
+            Đặt lại số liệu mẫu
+        </button>
+
+        <button class="lab-action" type="button"
+                id="save-btn" disabled>
+            Lưu lần đo
+        </button>
+
+        <a class="lab-action" id="back-link"
+           href="du-an.html">
+            Về trang sản phẩm
+        </a>
+
+    </form>
+
+    <p id="lab-error" role="alert"></p>
+
+    <h3>KẾT QUẢ TÍNH TOÁN</h3>
+
+    <div class="lab-results"
+         id="lab-results" aria-live="polite"></div>
+
+</div>
+
+<div class="lab-panel">
+
+    <h2>NHẬT KÍ THỰC NGHIỆM</h2>
+
+    <p>Lưu các lần đo trước và sau cải tiến
+       để so sánh kết quả.</p>
+
+    <button class="lab-action" id="export-btn">
+        Xuất dữ liệu CSV
+    </button>
+
+    <button class="lab-action" id="clear-btn">
+        Xóa nhật kí nhóm
+    </button>
+
+    <p id="lab-status" role="status"></p>
+
+    <div class="lab-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Lần đo</th>
+                    <th>Giai đoạn</th>
+                    <th>Số liệu</th>
+                    <th>Kết quả</th>
+                </tr>
+            </thead>
+            <tbody id="lab-history"></tbody>
+        </table>
+    </div>
+
+    <div class="lab-note">
+        Dữ liệu được lưu trên trình duyệt đang
+        sử dụng, không tự đồng bộ giữa các
+        điện thoại và laptop.
+        Hãy xuất CSV trước khi kết thúc tiết học.
+    </div>
+
+</div>
+
+</main>
+
+<footer>
+    <h3>ENERGY EXPO 2027</h3>
+    <p>STEM LAB - Vật lí 10</p>
+    <p>Lớp 101 - 24/02/2027</p>
+</footer>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const field = (id, label, value, min = 0,
+               optional = false, max = Infinity) =>
+    ({id, label, value, min, optional, max});
+
+const metric = (name, value, unit, formula) =>
+    ({name, value, unit, formula});
+
+const mass = field("m", "Khối lượng (g)", 100, 0.000001);
+const height = field("h", "Độ cao (cm)", 30);
+const time = field("t", "Thời gian (s)", 6, 0.000001);
+const voltage = field("u", "Điện áp trên tải (V)", 2);
+const current = field("i", "Dòng điện qua tải (mA)", 20);
+const speed = field("v", "Tốc độ tức thời (m/s)", 1);
+
+const inputEnergy = field(
+    "ein", "Năng lượng đầu vào (J) - không bắt buộc",
+    "", 0.000001, true
+);
+
+function potential(x, g) {
+    return x.m / 1000 * g * x.h / 100;
+}
+
+function efficiency(output, input) {
+    if (input <= 0 || output > input) {
+        throw new Error(
+            "Kiểm tra năng lượng đầu vào và đầu ra."
+        );
+    }
+
+    return metric(
+        "Hiệu suất",
+        output / input * 100,
+        "%",
+        "H = E ích / E vào × 100%"
+    );
+}
+
+function lift(x, g) {
+    const A = potential(x, g);
+
+    return [
+        metric("Công có ích", A, "J", "A = mgh"),
+        metric("Công suất có ích", A/x.t, "W", "P = A/t")
+    ];
+}
+
+function source(x, g) {
+    const E = potential(x, g);
+
+    return [
+        metric("Độ giảm thế năng", E, "J", "ΔWt = mgΔh"),
+        metric("Công suất nguồn trung bình",
+               E/x.t, "W", "P = mgΔh/t")
+    ];
+}
+
+function electrical(x, g) {
+    const Ein = potential(x, g);
+    const P = x.u * x.i / 1000;
+    const Eout = P * x.t;
+
+    return [
+        metric("Năng lượng đầu vào", Ein, "J", "E = mgh"),
+        metric("Công suất điện", P, "W", "P = UI"),
+        metric("Điện năng đầu ra", Eout, "J", "E = UIt"),
+        efficiency(Eout, Ein)
+    ];
+}
+
+/* =================================
+   8 CÔNG CỤ THỰC NGHIỆM
+================================= */
+
+const labs = [
+
+    /* NHÓM 1 */
+
+    {
+        name: "Tuabin gió nâng vật",
+        file: "01-tuabin-gio.html",
+
+        note: "Đo khối lượng vật, độ cao nâng và thời gian nâng vật.",
+
+        fields: [mass, height, time],
+
+        calc: lift
+    },
+
+    /* NHÓM 2 */
+
+    {
+        name: "Bánh xe nước",
+        file: "02-banh-xe-nuoc.html",
+
+        note: "Tính công và công suất nâng vật. Chỉ tính hiệu suất khi xác định được năng lượng nước đầu vào trong cùng lần đo.",
+
+        fields: [mass, height, time, inputEnergy],
+
+        calc: (x,g) => [
+            ...lift(x,g),
+            ...(x.ein === null ? [] :
+                [efficiency(potential(x,g), x.ein)])
+        ]
+    },
+
+    /* NHÓM 3 */
+
+    {
+        name: "Đập thủy điện",
+        file: "03-dap-thuy-dien.html",
+
+        note: "Đo lượng nước qua tuabin, độ cao cột nước, thời gian và U, I trên tải. Giả thiết độ cao cột nước, điện áp và dòng điện gần như ổn định.",
+
+        fields: [
+            field("m","Khối lượng nước (g)",2000,0.000001),
+            field("h","Độ cao cột nước (cm)",50,0.000001),
+            field("t","Thời gian đo (s)",10,0.000001),
+            voltage,
+            current
+        ],
+
+        calc: electrical
+    },
+
+    /* NHÓM 4 */
+
+    {
+        name: "Máy bắn đá đối trọng",
+        file: "04-may-doi-trong.html",
+
+        note: "Chỉ khảo sát độ giảm thế năng của đối trọng trong mô hình giới hạn hành trình, không phóng vật tự do. Công suất tính được là công suất nguồn thế năng.",
+
+        fields: [
+            field("m","Khối lượng đối trọng (g)",200,0.000001),
+            field("h","Độ giảm độ cao (cm)",30),
+            time
+        ],
+
+        calc: source
+    },
+
+    /* NHÓM 5 */
+
+    {
+        name: "Tàu lượn siêu tốc",
+        file: "05-tau-luon.html",
+
+        note: "Chọn cùng mốc thế năng, thả vật từ trạng thái nghỉ. Công thức cơ năng dưới đây sử dụng mô hình chất điểm, chưa tính động năng quay của viên bi.",
+
+        fields: [
+            field("m","Khối lượng vật (g)",20,0.000001),
+            field("h0","Độ cao ban đầu (cm)",80),
+            field("h","Độ cao khảo sát (cm)",20),
+            speed
+        ],
+
+        calc: (x,g) => {
+
+            const m = x.m / 1000;
+            const W0 = m*g*x.h0/100;
+            const Wt = potential(x,g);
+            const Wd = 0.5*m*x.v*x.v;
+            const W = Wt + Wd;
+
+            return [
+                metric("Cơ năng ban đầu",W0,"J","W₀ = mgh₀"),
+                metric("Động năng tịnh tiến",Wd,"J","Wđ = ½mv²"),
+                metric("Thế năng",Wt,"J","Wt = mgh"),
+                metric("Cơ năng chất điểm",W,"J","W = Wđ + Wt"),
+                metric("Chênh lệch cơ năng biểu kiến",
+                       W0-W,"J","ΔW = W₀ - W")
+            ];
+        }
+    },
+
+    /* NHÓM 6 */
+
+    {
+        name: "Xe thế năng",
+        file: "06-xe-the-nang.html",
+
+        note: "Đo độ hạ của quả nặng, thời gian và quãng đường xe đi trong cùng khoảng thời gian.",
+
+        fields: [
+            field("m","Khối lượng quả nặng (g)",100,0.000001),
+            field("h","Độ hạ quả nặng (cm)",30),
+            time,
+            field("s","Quãng đường xe đi (cm)",150)
+        ],
+
+        calc: (x,g) => [
+            ...source(x,g),
+            metric("Tốc độ trung bình",
+                   x.s/100/x.t,"m/s","v = s/t")
+        ]
+    },
+
+    /* NHÓM 7 */
+
+    {
+        name: "Đèn trọng lực",
+        file: "07-den-trong-luc.html",
+
+        note: "Đo độ hạ của quả nặng và U, I trong cùng khoảng thời gian. U, I cần gần như ổn định. Hiệu suất ở đây là hiệu suất chuyển hóa thành điện năng, không phải quang năng.",
+
+        fields: [
+            field("m","Khối lượng quả nặng (g)",1000,0.000001),
+            field("h","Độ hạ quả nặng (cm)",100,0.000001),
+            field("t","Thời gian đo (s)",60,0.000001),
+            voltage,
+            current
+        ],
+
+        calc: electrical
+    },
+
+    /* NHÓM 8 */
+
+    {
+        name: "Đồng hồ cơ",
+        file: "08-dong-ho-co.html",
+
+        note: "Áp dụng cho đồng hồ cơ chạy bằng quả nặng. Đếm số dao động toàn phần của con lắc trong thời gian đo.",
+
+        fields: [
+            field("m","Khối lượng quả nặng (g)",100,0.000001),
+            field("h","Độ hạ quả nặng (cm)",30),
+            field("t","Thời gian chuẩn (s)",60,0.000001),
+            field("n","Số dao động toàn phần",30,1),
+            field("shown","Thời gian đồng hồ hiển thị (s)",59)
+        ],
+
+        calc: (x,g) => {
+
+            if (!Number.isInteger(x.n)) {
+                throw new Error("Số dao động phải là số nguyên.");
+            }
+
+            return [
+                ...source(x,g),
+                metric("Chu kì",x.t/x.n,"s","T = t/N"),
+                metric("Sai lệch thời gian",
+                       x.shown-x.t,"s","Δt = t đo - t chuẩn"),
+                metric("Sai lệch tương đối",
+                       (x.shown-x.t)/x.t*100,
+                       "%","δ = Δt/t chuẩn × 100%")
+            ];
+        }
+    }
+
+];
+
+/* =================================
+   CÔNG CỤ VẬT LÍ TỔNG QUÁT
+================================= */
+
+const general = [
+
+    {
+        name: "Công cơ học",
+        fields: [
+            field("F","Lực tác dụng (N)",5),
+            field("s","Độ dịch chuyển (m)",2),
+            field("a","Góc giữa lực và độ dịch chuyển (độ)",
+                  0,0,false,180)
+        ],
+        calc: x => [
+            metric("Công cơ học",
+                   x.F*x.s*Math.cos(x.a*Math.PI/180),
+                   "J","A = Fs cos α")
+        ]
+    },
+
+    {
+        name: "Công suất",
+        fields: [
+            field("A","Công (J)",10,-Infinity),
+            time
+        ],
+        calc: x => [
+            metric("Công suất",x.A/x.t,"W","P = A/t")
+        ]
+    },
+
+    {
+        name: "Động năng",
+        fields: [mass,speed],
+        calc: x => [
+            metric("Động năng",0.5*x.m/1000*x.v*x.v,
+                   "J","Wđ = ½mv²")
+        ]
+    },
+
+    {
+        name: "Thế năng",
+        fields: [mass,height],
+        calc: (x,g) => [
+            metric("Thế năng",potential(x,g),"J","Wt = mgh")
+        ]
+    },
+
+    {
+        name: "Cơ năng",
+        fields: [mass,height,speed],
+        calc: (x,g) => [
+            metric("Cơ năng chất điểm",
+                   potential(x,g)+0.5*x.m/1000*x.v*x.v,
+                   "J","W = mgh + ½mv²")
+        ]
+    },
+
+    {
+        name: "Hiệu suất",
+        fields: [
+            field("out","Năng lượng có ích (J)",3),
+            field("in","Năng lượng đầu vào (J)",5,0.000001)
+        ],
+        calc: x => [efficiency(x.out,x.in)]
+    }
+
+];
+
+/* =================================
+   ĐIỀU KHIỂN GIAO DIỆN
+================================= */
+
+let selected = 0;
+let generalMode = 0;
+let latest = null;
+let records = {};
+
+try {
+    records = JSON.parse(
+        localStorage.getItem("energy-expo-2027") || "{}"
+    ) || {};
+} catch(e) {
+    records = {};
+}
+
+function config() {
+    return selected === 8
+        ? general[generalMode]
+        : labs[selected];
+}
+
+function format(n) {
+    return Number(n.toPrecision(6)).toString();
+}
+
+function element(tag,text,className) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+}
+
+function invalidate() {
+    latest = null;
+    $("save-btn").disabled = true;
+    $("lab-results").replaceChildren();
+    $("lab-error").textContent = "";
+}
+
+function selectLab(index) {
+
+    selected = index;
+
+    const c = config();
+
+    document.querySelectorAll("#lab-menu button")
+        .forEach((button,i) => {
+            button.classList.toggle("active",i===index);
+            button.setAttribute("aria-pressed",i===index);
+        });
+
+    $("lab-title").textContent =
+        index === 8
+        ? "CÔNG CỤ VẬT LÍ TỔNG QUÁT"
+        : "LAB " + String(index+1).padStart(2,"0")
+          + " - " + c.name;
+
+    $("lab-note").textContent =
+        index === 8
+        ? "Chọn đại lượng cần tính. Chú ý đơn vị của từng ô."
+        : c.note;
+
+    $("back-link").href =
+        index === 8
+        ? "du-an.html"
+        : "projects/" + c.file;
+
+    $("general-menu").replaceChildren();
+
+    if (index === 8) {
+
+        const select = element("select");
+
+        general.forEach((item,i) => {
+            const option = element("option",item.name);
+            option.value = i;
+            select.append(option);
+        });
+
+        select.value = generalMode;
+
+        select.onchange = () => {
+            generalMode = Number(select.value);
+            selectLab(8);
+        };
+
+        $("general-menu").append(select);
+    }
+
+    $("lab-fields").replaceChildren();
+
+    c.fields.forEach(f => {
+
+        const div = element("div");
+        const label = element("label",f.label);
+        const input = element("input");
+
+        input.id = "field-" + f.id;
+        label.htmlFor = input.id;
+        input.type = "number";
+        input.step = "any";
+        input.value = f.value;
+        input.required = !f.optional;
+
+        if (Number.isFinite(f.min)) input.min = f.min;
+        if (Number.isFinite(f.max)) input.max = f.max;
+
+        div.append(label,input);
+        $("lab-fields").append(div);
+
+    });
+
+    invalidate();
+    renderHistory();
+}
+
+[...labs.map(x=>x.name),"Công cụ tổng quát"]
+.forEach((name,i) => {
+
+    const button = element(
+        "button",
+        i === 8 ? name : "Nhóm " + (i+1) + " - " + name
+    );
+
+    button.onclick = () => selectLab(i);
+
+    $("lab-menu").append(button);
+
+});
+
+/* =================================
+   TÍNH TOÁN
+================================= */
+
+$("lab-form").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+    invalidate();
+
+    try {
+
+        const x = {};
+        const inputs = [];
+
+        config().fields.forEach(f => {
+
+            const raw = $("field-"+f.id).value;
+
+            if (raw === "" && f.optional) {
+                x[f.id] = null;
+                return;
+            }
+
+            const value = Number(raw);
+
+            if (raw === "" ||
+                !Number.isFinite(value) ||
+                value < f.min ||
+                value > f.max) {
+
+                throw new Error(
+                    "Số liệu không hợp lệ: " + f.label
+                );
+            }
+
+            x[f.id] = value;
+            inputs.push(f.label + ": " + value);
+
+        });
+
+        const g = Number($("gravity").value);
+        const results = config().calc(x,g);
+
+        if (results.some(r=>!Number.isFinite(r.value))) {
+            throw new Error("Kết quả vượt phạm vi tính toán.");
+        }
+
+        results.forEach(r => {
+
+            const box = element("div",undefined,"lab-metric");
+
+            box.append(
+                element("div",r.name),
+                element("strong",format(r.value)+" "+r.unit),
+                element("small",r.formula)
+            );
+
+            $("lab-results").append(box);
+
+        });
+
+        latest = {
+            tool: config().name,
+            phase: $("phase").value,
+            inputs: inputs.join("; ") + "; g = " + g,
+            results: results.map(
+                r=>r.name+": "+format(r.value)+" "+r.unit
+            ).join("; ")
+        };
+
+        $("save-btn").disabled = false;
+
+    } catch(error) {
+
+        $("lab-error").textContent = error.message;
+
+    }
+
+});
+
+$("lab-form").addEventListener("input",invalidate);
+
+$("reset-btn").onclick = () => selectLab(selected);
+
+/* =================================
+   NHẬT KÍ THỰC NGHIỆM
+================================= */
+
+function renderHistory() {
+
+    const rows = records[selected] || [];
+    const body = $("lab-history");
+
+    body.replaceChildren();
+
+    rows.forEach((r,i) => {
+
+        const tr = element("tr");
+
+        [
+            String(i+1),
+            r.phase,
+            r.tool + " | " + r.inputs,
+            r.results
+        ].forEach(value=>tr.append(element("td",value)));
+
+        body.append(tr);
+
+    });
+
+}
+
+function persist() {
+
+    try {
+        localStorage.setItem(
+            "energy-expo-2027",
+            JSON.stringify(records)
+        );
+        return true;
+    } catch(e) {
+        return false;
+    }
+
+}
+
+$("save-btn").onclick = () => {
+
+    if (!latest) return;
+
+    if (!records[selected]) records[selected] = [];
+
+    records[selected].push({...latest});
+
+    const saved = persist();
+
+    $("lab-status").textContent = saved
+        ? "Đã lưu lần đo trên thiết bị."
+        : "Chỉ lưu tạm trong trang. Hãy xuất CSV ngay.";
+
+    $("save-btn").disabled = true;
+
+    renderHistory();
+
+};
+
+$("clear-btn").onclick = () => {
+
+    if (!confirm("Xóa toàn bộ nhật kí của nhóm hiện tại?")) {
+        return;
+    }
+
+    records[selected] = [];
+
+    const saved = persist();
+
+    $("lab-status").textContent = saved
+        ? "Đã xóa nhật kí nhóm."
+        : "Đã xóa tạm, không thể cập nhật bộ nhớ trình duyệt.";
+
+    renderHistory();
+
+};
+
+/* =================================
+   XUẤT CSV MỞ BẰNG EXCEL
+================================= */
+
+$("export-btn").onclick = () => {
+
+    const rows = records[selected] || [];
+
+    if (!rows.length) {
+        $("lab-status").textContent = "Chưa có dữ liệu để xuất.";
+        return;
+    }
+
+    const quote = s =>
+        '"' + String(s).replace(/"/g,'""') + '"';
+
+    const csv = [
+        ["Lần đo","Công cụ","Giai đoạn","Số liệu","Kết quả"],
+        ...rows.map((r,i)=>[
+            i+1,r.tool,r.phase,r.inputs,r.results
+        ])
+    ].map(row=>row.map(quote).join(",")).join("\r\n");
+
+    const blob = new Blob(
+        ["\uFEFF"+csv],
+        {type:"text/csv;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = selected === 8
+        ? "STEM-LAB-Tong-quat.csv"
+        : "STEM-LAB-Nhom-"+(selected+1)+".csv";
+
+    document.body.append(a);
+    a.click();
+    a.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+};
+
+/* =================================
+   TỰ ĐỘNG MỞ ĐÚNG NHÓM TỪ URL
+================================= */
+
+const params = new URLSearchParams(window.location.search);
+
+const group = Number(params.get("nhom"));
+
+if (Number.isInteger(group) && group >= 1 && group <= 8) {
+    selectLab(group-1);
+} else {
+    selectLab(0);
+}
+
+</script>
+
+</body>
+</html>
